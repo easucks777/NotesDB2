@@ -1,0 +1,54 @@
+body{
+    font-family: var(--text-font, Arial);
+    background: var(--primary-color, #f5f5f5);
+    color: var(--secondary-color, #000);
+}
+
+.auth-container{
+    width:350px;
+    margin:100px auto;
+    padding:30px;
+    background:white;
+    border-radius:10px;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin-top:8px;
+    margin-bottom:15px;
+    border-radius:20px;
+    border:1px solid #ccc;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:20px;
+    background: var(--accent-color, #ddd);
+    cursor:pointer;
+}
+
+h1,h2,h3{
+    font-family: var(--title-font, Arial);
+}
+
+.topbar{
+    display:flex;
+    gap:10px;
+    padding:10px;
+    background:white;
+}
+
+.notes-container{
+    width:600px;
+    margin:auto;
+}
+
+.note{
+    background:white;
+    padding:15px;
+    margin-top:10px;
+    border-radius:5px;
+}

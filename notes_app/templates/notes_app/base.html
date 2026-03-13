@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Notes{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary-color: {{ theme.primary_color|default:"#F7F4EF" }};
+  --secondary-color: {{ theme.secondary_color|default:"#1A1A18" }};
+  --accent-color: {{ theme.accent_color|default:"#C96A2B" }};
+  --title-font: {{ theme.title_font|default:"'Instrument Serif', serif" }};
+  --text-font: {{ theme.text_font|default:"'DM Sans', sans-serif" }};
+
+  --bg: var(--primary-color);
+  --ink: var(--secondary-color);
+  --amber: var(--accent-color);
+  --surface: #FFFFFF;
+  --border: rgba(26,26,24,0.10);
+  --muted: rgba(26,26,24,0.45);
+  --radius: 12px;
+  --sidebar-w: 220px;
+}
+
+html, body { height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--text-font);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* ── Sidebar ── */
+.sidebar {
+  position: fixed;
+  top: 0; left: 0;
+  width: var(--sidebar-w);
+  height: 100%;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 32px 20px;
+  z-index: 100;
+}
+
+.sidebar-logo {
+  font-family: var(--title-font);
+  font-size: 26px;
+  font-style: italic;
+  letter-spacing: -0.5px;
+  color: var(--ink);
+  margin-bottom: 36px;
+  padding-left: 4px;
+}
+
+.sidebar-logo span {
+  color: var(--amber);
+}
+
+.sidebar-user {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+  padding-left: 12px;
+}
+
+.sidebar-username {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 24px;
+  background: var(--bg);
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 14.5px;
+  transition: all 0.15s ease;
+  margin-bottom: 2px;
+}
+
+.nav-link:hover, .nav-link.active {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.nav-link.active {
+  font-weight: 500;
+}
+
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+.sidebar-bottom {
+  margin-top: auto;
+}
+
+.logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 14.5px;
+  transition: all 0.15s ease;
+  width: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--text-font);
+}
+.logout-btn:hover { background: #FEF0E7; color: var(--amber); }
+
+/* ── Main content ── */
+.main {
+  margin-left: var(--sidebar-w);
+  min-height: 100%;
+  padding: 40px 48px;
+  max-width: calc(900px + var(--sidebar-w));
+}
+
+/* ── Page header ── */
+.page-header {
+  margin-bottom: 32px;
+}
+
+.page-title {
+  font-family: var(--title-font);
+  font-size: 36px;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.5px;
+  color: var(--ink);
+}
+
+.page-subtitle {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 16px;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.card:hover {
+  box-shadow: 0 4px 20px rgba(26,26,24,0.08);
+  transform: translateY(-1px);
+}
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: var(--text-font);
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s ease;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--amber);
+  color: #fff;
+}
+.btn-primary:hover { background: #b05a22; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { background: var(--bg); color: var(--ink); }
+
+.btn-danger {
+  background: transparent;
+  color: #C0392B;
+  border: 1px solid rgba(192,57,43,0.25);
+}
+.btn-danger:hover { background: #FEF0EE; }
+
+/* ── Form elements ── */
+.form-group { margin-bottom: 20px; }
+
+.form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.form-input, .form-textarea, .form-select {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--text-font);
+  font-size: 15px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  outline: none;
+}
+
+.form-input:focus, .form-textarea:focus, .form-select:focus {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(201,106,43,0.12);
+  background: var(--surface);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 140px;
+}
+
+/* ── Divider ── */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 28px 0;
+}
+
+/* ── Error / notice ── */
+.alert {
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+.alert-error { background: #FEF0EE; color: #C0392B; border: 1px solid rgba(192,57,43,0.2); }
+.alert-success { background: #EEF7EE; color: #27AE60; border: 1px solid rgba(39,174,96,0.2); }
+</style>
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">note<span>.</span></div>
+
+  {% if request.user.is_authenticated %}
+  <div class="sidebar-user">Logged in as</div>
+  <div class="sidebar-username">{{ request.user.username }}</div>
+
+  <nav>
+    <a href="{% url 'notes' %}" class="nav-link {% block nav_notes %}{% endblock %}">
+      <span class="nav-icon">📝</span> Notes
+    </a>
+    <a href="{% url 'inbox' %}" class="nav-link {% block nav_inbox %}{% endblock %}">
+      <span class="nav-icon">📬</span> Inbox
+    </a>
+    <a href="{% url 'settings' %}" class="nav-link {% block nav_settings %}{% endblock %}">
+      <span class="nav-icon">⚙️</span> Settings
+    </a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <a href="{% url 'logout' %}" class="logout-btn">
+      <span class="nav-icon">↩</span> Logout
+    </a>
+  </div>
+  {% endif %}
+</aside>
+
+<main class="main">
+  {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

@@ -1,0 +1,24 @@
+{% extends "notes_app/base.html" %}
+{% block title %}Delete Note{% endblock %}
+{% block nav_notes %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Delete Note</h1>
+</div>
+
+<div class="card" style="max-width:440px;">
+  <div style="font-size:40px; margin-bottom:16px;">🗑</div>
+  <p style="font-size:16px; margin-bottom:6px;">Are you sure you want to delete</p>
+  <p style="font-family:var(--title-font); font-style:italic; font-size:22px; color:var(--ink); margin-bottom:24px;">"{{ note.title }}"?</p>
+  <p style="font-size:13.5px; color:var(--muted); margin-bottom:28px;">This action cannot be undone.</p>
+
+  <form method="POST">
+    {% csrf_token %}
+    <div style="display:flex; gap:10px;">
+      <button type="submit" class="btn btn-danger">Yes, delete</button>
+      <a href="{% url 'notes' %}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

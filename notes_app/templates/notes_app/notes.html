@@ -1,0 +1,350 @@
+{% extends "notes_app/base.html" %}
+{% load static %}
+
+{% block title %}My Notes{% endblock %}
+{% block nav_notes %}active{% endblock %}
+
+{% block extra_head %}
+<style>
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+/* Note card — collapsed state */
+.note-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: box-shadow 0.18s ease, transform 0.18s ease;
+  overflow: hidden;
+  position: relative;
+}
+
+.note-card:hover {
+  box-shadow: 0 6px 24px rgba(26,26,24,0.10);
+  transform: translateY(-2px);
+}
+
+.note-card-preview {
+  padding: 20px;
+}
+
+.note-card-category {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--amber);
+  margin-bottom: 8px;
+}
+
+.note-card-title {
+  font-family: var(--title-font);
+  font-style: italic;
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--ink);
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+
+.note-card-snippet {
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.note-card-meta {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* Note card — expanded state (the "editor") */
+.note-editor {
+  display: none;
+  padding: 20px;
+  border-top: 2px solid var(--amber);
+  background: #FFFDF9;
+  animation: slideDown 0.2s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.note-card.open .note-editor { display: block; }
+.note-card.open { box-shadow: 0 8px 32px rgba(26,26,24,0.12); }
+.note-card.open .note-card-preview { background: #FFFDF9; }
+
+.editor-title {
+  font-family: var(--title-font);
+  font-style: italic;
+  font-size: 22px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  outline: none;
+  margin-bottom: 12px;
+  font-family: var(--title-font);
+}
+
+.editor-body {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--text-font);
+  font-size: 14.5px;
+  line-height: 1.7;
+  resize: none;
+  outline: none;
+  min-height: 100px;
+}
+
+.editor-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+/* Top toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.search-wrap {
+  flex: 1;
+  min-width: 200px;
+  position: relative;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  padding: 10px 14px 10px 36px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-family: var(--text-font);
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.search-input:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(201,106,43,0.10); }
+
+/* Create note panel */
+.create-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 32px;
+}
+
+.create-panel-header {
+  padding: 16px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s;
+}
+.create-panel-header:hover { background: var(--bg); }
+
+.create-panel-body {
+  display: none;
+  padding: 20px;
+  border-top: 1px solid var(--border);
+  background: #FFFDF9;
+  animation: slideDown 0.2s ease;
+}
+
+.create-panel.open .create-panel-body { display: block; }
+
+.create-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.section-label {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--muted);
+}
+
+.empty-state-icon { font-size: 48px; margin-bottom: 16px; }
+.empty-state-title {
+  font-family: var(--title-font);
+  font-style: italic;
+  font-size: 22px;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">My Notes</h1>
+  <p class="page-subtitle">{{ notes|length }} note{% if notes|length != 1 %}s{% endif %}</p>
+</div>
+
+<!-- Toolbar -->
+<div class="toolbar">
+  <form method="GET" class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" name="search" placeholder="Search notes…" value="{{ request.GET.search }}">
+  </form>
+  <button class="btn btn-primary" onclick="toggleCreate()">＋ New Note</button>
+</div>
+
+<!-- Create Note Panel -->
+<div class="create-panel" id="createPanel">
+  <div class="create-panel-header" onclick="toggleCreate()">
+    <span>✦</span> Create a new note
+  </div>
+  <div class="create-panel-body">
+    <form method="POST">
+      {% csrf_token %}
+      <input type="hidden" name="create_note">
+
+      <div class="form-group">
+        <label class="form-label">Title</label>
+        <input class="form-input" name="title" placeholder="Give your note a title…" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Content</label>
+        <textarea class="form-textarea" name="text" placeholder="Start writing…" required></textarea>
+      </div>
+
+      <div class="create-row">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Category</label>
+          <select class="form-select" name="category">
+            <option value="">No category</option>
+            {% for category in categories %}
+            <option value="{{ category.id }}">{{ category.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-bottom:0;">Save Note</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Notes Grid -->
+{% if notes %}
+<div class="notes-grid">
+  {% for note in notes %}
+  <div class="note-card" id="note-{{ note.id }}">
+
+    <!-- Collapsed preview — click to expand -->
+    <div class="note-card-preview" onclick="toggleNote({{ note.id }})">
+      {% if note.category %}
+      <div class="note-card-category">{{ note.category.name }}</div>
+      {% endif %}
+      <div class="note-card-title">{{ note.title }}</div>
+      <div class="note-card-snippet">{{ note.text|slice:":30" }}{% if note.text|length > 30 %}…{% endif %}</div>
+      <div class="note-card-meta">{{ note.updated_at|date:"M j, Y" }}</div>
+    </div>
+
+    <!-- Expanded editor -->
+    <div class="note-editor">
+      <form method="POST" action="{% url 'edit_note' note.id %}">
+        {% csrf_token %}
+        <input class="editor-title form-input" name="title" value="{{ note.title }}" placeholder="Title" style="font-style:italic; font-size:19px; font-family:var(--title-font); margin-bottom:10px;">
+        <textarea class="editor-body form-textarea" name="text" style="min-height:80px;">{{ note.text }}</textarea>
+
+        <select class="form-select" name="category" style="margin-top:10px; font-size:13px;">
+          <option value="">No category</option>
+          {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if note.category and note.category.id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+
+        <div class="editor-actions">
+          <button type="submit" class="btn btn-primary">💾 Save</button>
+          <a href="{% url 'send_note' note.id %}" class="btn btn-ghost">📤 Send</a>
+          <a href="{% url 'delete_note' note.id %}" class="btn btn-danger">🗑 Delete</a>
+          <button type="button" class="btn btn-ghost" onclick="toggleNote({{ note.id }})">✕ Close</button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+  {% endfor %}
+</div>
+
+{% else %}
+<div class="empty-state">
+  <div class="empty-state-icon">📭</div>
+  <div class="empty-state-title">No notes yet</div>
+  <p>Click "New Note" to write your first one.</p>
+</div>
+{% endif %}
+
+<script>
+function toggleNote(id) {
+  const card = document.getElementById('note-' + id);
+  const isOpen = card.classList.contains('open');
+  // close all
+  document.querySelectorAll('.note-card.open').forEach(c => c.classList.remove('open'));
+  if (!isOpen) card.classList.add('open');
+}
+
+function toggleCreate() {
+  const panel = document.getElementById('createPanel');
+  panel.classList.toggle('open');
+}
+</script>
+{% endblock %}
